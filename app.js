@@ -528,30 +528,31 @@
   document.getElementById('bulkImport').addEventListener('click', function () {
     var raw = document.getElementById('bulkText').value;
     if (!raw.trim()) { toast('先在文本框里粘贴内容'); return; }
-    var lines = raw.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
-    var lastSide = 'left';
-    var added = 0;
-    lines.forEach(function (line) {
-      var m = /^([^:：]{1,12})[:：]\s*(.*)$/.exec(line);
-      var side = lastSide;
-      var text = line;
-      if (m) {
-        var who = m[1];
-        text = m[2];
-        side = (who === state.chat.rightName || /^(我|本人|商家|客服)$/.test(who)) ? 'right' : 'left';
-        lastSide = side;
-      }
-      state.chat.messages.push({
-        id: newId(), side: side, type: 'text', text: text, highlight: false, seconds: 6, image: ''
-      });
-      added++;
+
+    var body = raw.replace(/^\s*\n+/, '').replace(/\s+$/, '');
+    var side = 'left';
+
+    // 首行的「昵称: 」只用来判断发言方，其余换行原样保留
+    var nl = body.indexOf('\n');
+    var first = (nl < 0 ? body : body.slice(0, nl)).trim();
+    var rest = nl < 0 ? '' : body.slice(nl);
+    var m = /^([^:：\n]{1,12})[:：]\s*([\s\S]*)$/.exec(first);
+    if (m) {
+      var who = m[1].trim();
+      side = (who === state.chat.rightName || /^(我|本人|商家|客服)$/.test(who)) ? 'right' : 'left';
+      body = (m[2] + rest).replace(/^[ \t]+/, '').replace(/^\n+/, '');
+    }
+    if (!body.trim()) { toast('内容为空'); return; }
+
+    state.chat.messages.push({
+      id: newId(), side: side, type: 'text', text: body, highlight: false, seconds: 6, image: ''
     });
     document.getElementById('bulkText').value = '';
     renderMsgList();
     renderAll();
     scheduleSave();
     commit();
-    toast('已导入 ' + added + ' 条');
+    toast('已导入为一个气泡，换行已保留');
   });
 
   /* ---------------- 评论区编辑器（短视频 / 帖子共用） ---------------- */
