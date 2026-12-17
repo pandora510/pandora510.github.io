@@ -107,6 +107,24 @@
     return out;
   }
 
+  function avatarBox(ctx, im, x, y, d, name, bg, fg, rad) {
+    ctx.save();
+    rr(ctx, x, y, d, d, rad == null ? Math.round(d * 0.12) : rad);
+    ctx.clip();
+    if (im) {
+      cover(ctx, im, x, y, d, d);
+    } else {
+      ctx.fillStyle = bg || '#e6ebf5';
+      ctx.fillRect(x, y, d, d);
+      ctx.fillStyle = fg || '#8a919e';
+      ctx.font = '600 ' + Math.round(d * 0.42) + 'px ' + FONTS;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(name || '·').slice(0, 1), x + d / 2, y + d / 2 + 1);
+    }
+    ctx.restore();
+  }
+
   function cover(ctx, im, x, y, w, h) {
     var s = Math.max(w / im.naturalWidth, h / im.naturalHeight);
     var dw = im.naturalWidth * s, dh = im.naturalHeight * s;
@@ -448,7 +466,7 @@
   }
 
   /* ================= 模块 A：对话卡片 ================= */
-  var CHAT_ROWGAP = 26;
+  var CHAT_ROWGAP = 0.042;
 
   function chatChrome(c, W) {
     return {
@@ -467,8 +485,8 @@
   function chatMetrics(c, W) {
     var mc = mctx();
     var P = Math.round(W * 0.052);
-    var AV = Math.round(W * 0.068);
-    var GAP = Math.round(W * 0.026);
+    var AV = Math.round(W * 0.102);
+    var GAP = Math.round(W * 0.022);
     var PADH = Math.round(W * 0.030);
     var PADV = Math.round(W * 0.022);
     var ch = chatChrome(c, W);
@@ -507,10 +525,10 @@
       var nameH = c.showName ? Math.round(W * 0.032) : 0;
       var rowH = Math.max(AV, bh + nameH);
       items.push({ m: m, y: y, bw: bw, bh: bh, nameH: nameH, rowH: rowH, lines: lines });
-      y += rowH + CHAT_ROWGAP;
+      y += rowH + Math.round(W * CHAT_ROWGAP);
     });
 
-    var endY = y - CHAT_ROWGAP + Math.round(W * 0.01);
+    var endY = y - Math.round(W * CHAT_ROWGAP) + Math.round(W * 0.01);
     var footH = c.footerEnabled ? Math.round(W * 0.09) : 0;
     var reserve = footH + ch.input + Math.round(W * 0.10);
     var base = RATIOS[c.ratio] || [750, 1624];
@@ -645,56 +663,75 @@
     ctx.restore();
   }
 
+  /* 底部三个图标统一：同一中心、同一视觉高度(0.84s)、同一描边宽度 */
+  function iconStroke(s) { return Math.max(2, Math.round(s * 0.090)); }
+
   function drawMic(ctx, cx, cy, s, color) {
+    var r = s * 0.42;
     ctx.save();
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineWidth = Math.max(2, s * 0.15);
+    ctx.lineWidth = iconStroke(s);
     ctx.lineCap = 'round';
-    rr(ctx, cx - s * 0.20, cy - s * 0.52, s * 0.40, s * 0.66, s * 0.20);
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    var bx = cx - r * 0.34;
+    ctx.beginPath();
+    ctx.moveTo(bx - r * 0.18, cy - r * 0.15);
+    ctx.lineTo(bx - r * 0.02, cy - r * 0.15);
+    ctx.lineTo(bx + r * 0.20, cy - r * 0.38);
+    ctx.lineTo(bx + r * 0.20, cy + r * 0.38);
+    ctx.lineTo(bx - r * 0.02, cy + r * 0.15);
+    ctx.lineTo(bx - r * 0.18, cy + r * 0.15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx + r * 0.08, cy, r * 0.32, -Math.PI * 0.32, Math.PI * 0.32);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(cx, cy - s * 0.10, s * 0.40, Math.PI * 0.15, Math.PI * 0.85);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(cx, cy + s * 0.40);
-    ctx.lineTo(cx, cy + s * 0.58);
+    ctx.arc(cx + r * 0.08, cy, r * 0.56, -Math.PI * 0.28, Math.PI * 0.28);
     ctx.stroke();
     ctx.restore();
   }
 
   function drawEmoji(ctx, cx, cy, s, color) {
+    var r = s * 0.42;
     ctx.save();
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineWidth = Math.max(2, s * 0.12);
+    ctx.lineWidth = iconStroke(s);
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(cx, cy, s * 0.48, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(cx, cy + s * 0.04, s * 0.26, Math.PI * 0.18, Math.PI * 0.82);
+    ctx.arc(cx, cy + r * 0.04, r * 0.52, Math.PI * 0.16, Math.PI * 0.84);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(cx - s * 0.16, cy - s * 0.16, Math.max(1.5, s * 0.055), 0, Math.PI * 2);
+    ctx.arc(cx - r * 0.35, cy - r * 0.33, Math.max(1.5, s * 0.052), 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(cx + s * 0.16, cy - s * 0.16, Math.max(1.5, s * 0.055), 0, Math.PI * 2);
+    ctx.arc(cx + r * 0.35, cy - r * 0.33, Math.max(1.5, s * 0.052), 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
   function drawPlusBtn(ctx, cx, cy, s, color) {
+    var r = s * 0.42;
     ctx.save();
     ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(2, s * 0.11);
+    ctx.lineWidth = iconStroke(s);
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(cx, cy, s * 0.46, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(cx - s * 0.20, cy);
-    ctx.lineTo(cx + s * 0.20, cy);
-    ctx.moveTo(cx, cy - s * 0.20);
-    ctx.lineTo(cx, cy + s * 0.20);
+    ctx.moveTo(cx - r * 0.45, cy);
+    ctx.lineTo(cx + r * 0.45, cy);
+    ctx.moveTo(cx, cy - r * 0.45);
+    ctx.lineTo(cx, cy + r * 0.45);
     ctx.stroke();
     ctx.restore();
   }
@@ -702,63 +739,64 @@
   function drawInputBar(ctx, W, H, h, c, fg) {
     var y0 = H - h;
     ctx.save();
-    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.fillStyle = '#f7f7f7';
     ctx.fillRect(0, y0, W, h);
-    ctx.fillStyle = 'rgba(20,26,38,.08)';
+    ctx.fillStyle = 'rgba(0,0,0,.07)';
     ctx.fillRect(0, y0, W, 1);
 
-    var pad = Math.round(W * 0.026);
+    var pad = Math.round(W * 0.030);
     var icon = Math.round(h * 0.44);
-    var gap = Math.round(W * 0.017);
-    var sendW = Math.round(W * 0.125);
-    var fh = Math.round(h * 0.58);
+    var gap = Math.round(W * 0.022);
+    var fh = Math.round(h * 0.56);
     var cy = y0 + h / 2;
-    var ink = lumHex(c.bgColor1) < 0.55 ? '#e8ecf4' : '#4a515e';
+    var ink = '#1f2329';
+    var sendOn = !!c.sendEnabled;
+    var sendW = sendOn ? Math.round(W * 0.125) : 0;
 
     var x = pad;
     drawMic(ctx, x + icon / 2, cy, icon, ink);
     x += icon + gap;
 
-    var fieldW = W - pad * 2 - icon * 3 - sendW - gap * 4;
-    var showEmoji = fieldW > W * 0.16;
-    if (!showEmoji) {
-      fieldW = W - pad * 2 - icon * 2 - sendW - gap * 3;
-    }
+    var fieldW = W - pad * 2 - icon * 3 - gap * (sendOn ? 4 : 3) - sendW;
 
-    rr(ctx, x, cy - fh / 2, fieldW, fh, fh / 2);
-    ctx.fillStyle = '#f2f4f8';
+    rr(ctx, x, cy - fh / 2, fieldW, fh, fh * 0.20);
+    ctx.fillStyle = '#ffffff';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(20,26,38,.07)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
 
     ctx.save();
-    rr(ctx, x, cy - fh / 2, fieldW, fh, fh / 2);
+    rr(ctx, x, cy - fh / 2, fieldW, fh, fh * 0.20);
     ctx.clip();
-    ctx.fillStyle = '#9aa1ad';
-    ctx.font = Math.round(fh * 0.44) + 'px ' + FONTS;
-    ctx.textAlign = 'left';
+    ctx.fillStyle = '#b6bcc6';
+    ctx.font = Math.round(fh * 0.40) + 'px ' + FONTS;
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(c.inputPlaceholder || '发消息…', x + fh * 0.5, cy + 1);
+    ctx.fillText(c.inputPlaceholder || '可按住 转文字', x + fieldW / 2, cy + 1);
     ctx.restore();
 
     x += fieldW + gap;
 
-    if (showEmoji) {
-      drawEmoji(ctx, x + icon / 2, cy, icon, ink);
-      x += icon + gap;
-    }
+    drawEmoji(ctx, x + icon / 2, cy, icon, ink);
+    x += icon + gap;
     drawPlusBtn(ctx, x + icon / 2, cy, icon, ink);
     x += icon + gap;
 
-    rr(ctx, x, cy - fh / 2, sendW, fh, fh / 2);
-    ctx.fillStyle = c.rightBubble || '#dfeaff';
+    if (sendOn) {
+      rr(ctx, x, cy - fh / 2, sendW, fh, fh * 0.24);
+      ctx.fillStyle = c.rightBubble || '#95ec69';
+      ctx.fill();
+      ctx.fillStyle = c.rightText || '#111111';
+      ctx.font = '600 ' + Math.round(fh * 0.36) + 'px ' + FONTS;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('发送', x + sendW / 2, cy + 1);
+    }
+
+    // 底部home指示条
+    var hbW = Math.round(W * 0.34);
+    var hbH = Math.max(3, Math.round(W * 0.0072));
+    rr(ctx, (W - hbW) / 2, H - hbH - Math.round(h * 0.095), hbW, hbH, hbH / 2);
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
     ctx.fill();
-    ctx.fillStyle = c.rightText || '#12305c';
-    ctx.font = '600 ' + Math.round(fh * 0.38) + 'px ' + FONTS;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('发送', x + sendW / 2, cy + 1);
     ctx.restore();
   }
 
@@ -862,7 +900,13 @@
       var avX = isRight ? W - P - L.AV : P;
       var avSrc = isRight ? c.rightAvatar : c.leftAvatar;
       var nm = (isRight ? c.rightName : c.leftName) || '';
-      avatarCircle(ctx, imgOf(avSrc), avX, it.y, L.AV, nm, isRight ? '#dbe5ff' : '#e9edf5', isRight ? '#3b6cf6' : '#8a919e');
+      var avBg = isRight ? '#dbe5ff' : '#e9edf5';
+      var avFg = isRight ? '#3b6cf6' : '#8a919e';
+      if (c.avatarShape === 'circle') {
+        avatarCircle(ctx, imgOf(avSrc), avX, it.y, L.AV, nm, avBg, avFg);
+      } else {
+        avatarBox(ctx, imgOf(avSrc), avX, it.y, L.AV, nm, avBg, avFg, Math.round(L.AV * 0.14));
+      }
 
       var bx = isRight ? (W - P - L.AV - L.GAP - it.bw) : (P + L.AV + L.GAP);
       var by = it.y + it.nameH;
@@ -882,10 +926,26 @@
       // 气泡本体（表情 / 红包 / 转账 用自己的样式）
       if (m.type !== 'emoji' && m.type !== 'redpacket' && m.type !== 'transfer') {
         ctx.save();
-        ctx.shadowColor = 'rgba(16,24,40,.10)';
-        ctx.shadowBlur = 18;
-        ctx.shadowOffsetY = 4;
         ctx.fillStyle = bFill;
+
+        // 小尾巴
+        if (c.tailEnabled && (m.type === 'text' || m.type === 'voice')) {
+          var tw = Math.round(W * 0.017);
+          var th = Math.round(W * 0.022);
+          ctx.beginPath();
+          if (isRight) {
+            ctx.moveTo(bx + it.bw - 2, by + th * 0.5);
+            ctx.lineTo(bx + it.bw + tw, by);
+            ctx.lineTo(bx + it.bw - 2, by + th * 2.2);
+          } else {
+            ctx.moveTo(bx + 2, by + th * 0.5);
+            ctx.lineTo(bx - tw, by);
+            ctx.lineTo(bx + 2, by + th * 2.2);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+
         rr(ctx, bx, by, it.bw, it.bh, rad);
         ctx.fill();
         ctx.restore();

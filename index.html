@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0f1520" />
 <title>素材工作台 · 截图美化 / 对话卡片 / 数据卡片</title>
-<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="styles.css?v=20261217" />
 </head>
 <body>
 
@@ -186,6 +186,7 @@
         <div class="field"><label>导航栏</label><input type="checkbox" data-bind="chat.navEnabled"></div>
         <div class="field"><label>标题</label><input type="text" data-bind="chat.title" placeholder="一行标题，如：粉丝留言"></div>
         <div class="field"><label>底部输入栏</label><input type="checkbox" data-bind="chat.inputBarEnabled"></div>
+        <div class="field"><label>右侧发送按钮</label><input type="checkbox" data-bind="chat.sendEnabled"></div>
         <div class="field"><label>输入框提示</label><input type="text" data-bind="chat.inputPlaceholder" placeholder="发消息…"></div>
         <p class="hint">输入栏包含语音、输入框、表情、菜单与发送按钮，文案与配色跟随上方设置。</p>
       </section>
@@ -210,6 +211,13 @@
         <div class="field"><label>圆角 <b data-out="chat.radius"></b></label>
           <input type="range" min="0" max="40" step="1" data-bind="chat.radius">
         </div>
+        <div class="field"><label>头像形状</label>
+          <select data-bind="chat.avatarShape">
+            <option value="square">方形</option>
+            <option value="circle">圆形</option>
+          </select>
+        </div>
+        <div class="field"><label>气泡小尾巴</label><input type="checkbox" data-bind="chat.tailEnabled"></div>
         <div class="field"><label>字号 <b data-out="chat.fontSize"></b></label>
           <input type="range" min="22" max="44" step="1" data-bind="chat.fontSize">
         </div>
@@ -219,6 +227,7 @@
         <div class="field"><label>气泡最大宽度 <b data-out="chat.maxWidth" data-suffix="%"></b></label>
           <input type="range" min="40" max="92" step="2" data-bind="chat.maxWidth">
         </div>
+        <button class="btn wide" id="chatStylePreset">套用示例配色（白底 / 绿色气泡 / 方形头像）</button>
       </section>
 
       <section class="group">
@@ -460,7 +469,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="render.js"></script>
-<script src="app.js"></script>
+<script src="render.js?v=20261217"></script>
+<script src="app.js?v=20261217"></script>
 </body>
 </html>

@@ -30,25 +30,28 @@
     },
     chat: {
       ratio: 'p375',
-      bgType: 'gradient',
-      bgColor1: '#f3f6fb',
-      bgColor2: '#e3eaf6',
+      bgType: 'solid',
+      bgColor1: '#f2f2f2',
+      bgColor2: '#ededed',
       statusBarEnabled: true,
       statusTime: '9:41',
       navEnabled: true,
       title: '粉丝留言',
       inputBarEnabled: true,
-      inputPlaceholder: '发消息…',
+      inputPlaceholder: '可按住 转文字',
+      sendEnabled: false,
+      tailEnabled: true,
+      avatarShape: 'square',
       leftName: '粉丝',
       rightName: '我',
       leftAvatar: '',
       rightAvatar: '',
       leftBubble: '#ffffff',
-      leftText: '#1f2329',
-      rightBubble: '#dfeaff',
-      rightText: '#12305c',
+      leftText: '#1a1a1a',
+      rightBubble: '#95ec69',
+      rightText: '#111111',
       showName: false,
-      radius: 22,
+      radius: 16,
       fontSize: 32,
       lineHeight: 1.5,
       maxWidth: 72,
@@ -554,6 +557,26 @@
     commit();
     toast('已导入为一个气泡，换行已保留');
   });
+
+  // 一键套用示例配色（不动消息内容）
+  var CHAT_PRESET = {
+    bgType: 'solid', bgColor1: '#f2f2f2', bgColor2: '#ededed',
+    leftBubble: '#ffffff', leftText: '#1a1a1a',
+    rightBubble: '#95ec69', rightText: '#111111',
+    radius: 16, tailEnabled: true, avatarShape: 'square',
+    inputPlaceholder: '可按住 转文字'
+  };
+  var presetBtn = document.getElementById('chatStylePreset');
+  if (presetBtn) {
+    presetBtn.addEventListener('click', function () {
+      Object.keys(CHAT_PRESET).forEach(function (k) { state.chat[k] = CHAT_PRESET[k]; });
+      syncInputs();
+      renderAll();
+      scheduleSave();
+      commit();
+      toast('已套用示例配色');
+    });
+  }
 
   /* ---------------- 评论区编辑器（短视频 / 帖子共用） ---------------- */
   function renderComments(mod) {
