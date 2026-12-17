@@ -512,8 +512,11 @@
         bw = Math.min(maxBubbleW, Math.ceil(mc.measureText(m.text || '😀').width) + 8);
         bh = Math.round(c.fontSize * 1.9 * 1.2);
       } else if (m.type === 'redpacket' || m.type === 'transfer') {
-        bw = Math.min(maxBubbleW, Math.round(W * 0.63));
-        bh = Math.round(W * 0.175);
+        bw = Math.min(W - 2 * P - AV - GAP, Math.round(W * 0.66));
+        bh = Math.round(W * 0.200);
+      } else if (m.type === 'system') {
+        bw = 0;
+        bh = Math.round(c.fontSize * 1.35);
       } else {
         lines = wrap(mc, m.text || '', Math.max(80, maxBubbleW - PADH * 2));
         var mw = 0;
@@ -523,7 +526,9 @@
       }
 
       var nameH = c.showName ? Math.round(W * 0.032) : 0;
-      var rowH = Math.max(AV, bh + nameH);
+      var rowH = m.type === 'system'
+        ? bh + Math.round(W * 0.035)
+        : Math.max(AV, bh + nameH);
       items.push({ m: m, y: y, bw: bw, bh: bh, nameH: nameH, rowH: rowH, lines: lines });
       y += rowH + Math.round(W * CHAT_ROWGAP);
     });
@@ -800,86 +805,154 @@
     ctx.restore();
   }
 
-  function drawCardBubble(ctx, kind, m, bx, by, bw, bh) {
+  function drawCardBubble(ctx, kind, m, bx, by, bw, bh, isRight) {
+    var done = /已/.test(m.status || '');
+    var pad = Math.round(bh * 0.165);
+    var fill = done ? '#F9CB93' : '#F3A23C';
+
     ctx.save();
-    ctx.shadowColor = 'rgba(16,24,40,.12)';
-    ctx.shadowBlur = 18;
-    ctx.shadowOffsetY = 4;
-    ctx.fillStyle = '#ffffff';
-    rr(ctx, bx, by, bw, bh, Math.round(bh * 0.22));
-    ctx.fill();
-    ctx.restore();
+    ctx.fillStyle = fill;
 
-    var pad = Math.round(bh * 0.20);
-    var s = Math.round(bh * 0.46);
-    var ix = bx + pad;
-    var iy = by + pad * 0.85;
-
-    var g = ctx.createLinearGradient(ix, iy, ix + s, iy + s);
-    if (kind === 'redpacket') {
-      g.addColorStop(0, '#ff9d5c');
-      g.addColorStop(1, '#f26b3a');
+    // 中间位置的小尾巴
+    var tw = Math.round(bh * 0.095);
+    var cy0 = by + bh * 0.5;
+    ctx.beginPath();
+    if (isRight) {
+      ctx.moveTo(bx + bw - 2, cy0 - bh * 0.075);
+      ctx.lineTo(bx + bw + tw, cy0);
+      ctx.lineTo(bx + bw - 2, cy0 + bh * 0.075);
     } else {
-      g.addColorStop(0, '#5b8cff');
-      g.addColorStop(1, '#3b6cf6');
+      ctx.moveTo(bx + 2, cy0 - bh * 0.075);
+      ctx.lineTo(bx - tw, cy0);
+      ctx.lineTo(bx + 2, cy0 + bh * 0.075);
     }
-    ctx.fillStyle = g;
-    rr(ctx, ix, iy, s, s, Math.round(s * 0.26));
+    ctx.closePath();
     ctx.fill();
 
-    if (kind === 'redpacket') {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,.92)';
-      ctx.lineWidth = Math.max(2, s * 0.07);
+    rr(ctx, bx, by, bw, bh, Math.round(bh * 0.075));
+    ctx.fill();
+
+    // 左侧图标
+    var d = Math.round(bh * 0.42);
+    var ix = bx + pad + Math.round(bh * 0.02);
+    var iy = by + Math.round(bh * 0.235);
+    var cx = ix + d / 2;
+    var cy = iy + d / 2;
+    var lw = Math.max(2, d * 0.055);
+
+    if (kind === 'transfer') {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = lw;
       ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(ix + s * 0.26, iy + s * 0.42);
-      ctx.lineTo(ix + s * 0.5, iy + s * 0.60);
-      ctx.lineTo(ix + s * 0.74, iy + s * 0.42);
+      ctx.arc(cx, cy, d / 2 - lw / 2, 0, Math.PI * 2);
       ctx.stroke();
+      if (done) {
+        ctx.beginPath();
+        ctx.moveTo(cx - d * 0.17, cy + d * 0.01);
+        ctx.lineTo(cx - d * 0.04, cy + d * 0.14);
+        ctx.lineTo(cx + d * 0.19, cy - d * 0.13);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(cx - d * 0.16, cy - d * 0.11);
+        ctx.lineTo(cx + d * 0.16, cy - d * 0.11);
+        ctx.moveTo(cx + d * 0.16, cy - d * 0.11);
+        ctx.lineTo(cx + d * 0.05, cy - d * 0.22);
+        ctx.moveTo(cx + d * 0.16, cy + d * 0.11);
+        ctx.lineTo(cx - d * 0.16, cy + d * 0.11);
+        ctx.moveTo(cx - d * 0.16, cy + d * 0.11);
+        ctx.lineTo(cx - d * 0.05, cy + d * 0.22);
+        ctx.stroke();
+      }
+    } else {
+      var ew = d * 0.70, eh = d * 0.84;
+      var ex = cx - ew / 2, ey = cy - eh / 2;
+      ctx.fillStyle = '#E2524A';
+      rr(ctx, ex, ey, ew, eh, ew * 0.10);
+      ctx.fill();
+      ctx.save();
+      rr(ctx, ex, ey, ew, eh, ew * 0.10);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255,255,255,.24)';
       ctx.beginPath();
-      ctx.arc(ix + s * 0.5, iy + s * 0.40, Math.max(2, s * 0.085), 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.arc(cx, ey + eh * 0.02, ew * 0.66, Math.PI * 1.02, Math.PI * 1.98);
       ctx.fill();
       ctx.restore();
-    } else {
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 ' + Math.round(s * 0.56) + 'px ' + FONTS;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('¥', ix + s / 2, iy + s / 2 + 1);
+      ctx.fillStyle = '#F7C948';
+      ctx.beginPath();
+      ctx.arc(cx, ey + eh * 0.52, ew * 0.17, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    var tx = ix + s + Math.round(bh * 0.17);
-    var rightLimit = bx + bw - pad;
-    var avail = rightLimit - tx;
+    // 文案
+    var tx = ix + d + Math.round(bh * 0.13);
+    var avail = bx + bw - pad - tx;
 
     var title = kind === 'redpacket'
       ? (m.text || '恭喜发财，大吉大利')
-      : (m.amount ? '¥' + m.amount : '¥0.00');
-    var sub = kind === 'redpacket' ? '红包' : (m.note || '转账');
+      : ('¥' + (m.amount || '0.00'));
+    var sub = m.status || (kind === 'redpacket' ? '待领取' : '你发起了一笔转账');
+    var label = kind === 'redpacket' ? '微信红包' : '转账';
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#1f2329';
-    ctx.font = '600 ' + Math.round(bh * 0.185) + 'px ' + FONTS;
-
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 ' + Math.round(bh * 0.205) + 'px ' + FONTS;
     var t = title;
     while (ctx.measureText(t).width > avail && t.length > 1) t = t.slice(0, -1);
     if (t !== title) t = t.slice(0, -1) + '…';
-    ctx.fillText(t, tx, iy + Math.round(s * 0.46));
+    ctx.fillText(t, tx, by + Math.round(bh * 0.375));
 
-    ctx.fillStyle = '#8a919e';
-    ctx.font = Math.round(bh * 0.145) + 'px ' + FONTS;
-    ctx.fillText(sub, tx, iy + Math.round(s * 0.98));
+    ctx.fillStyle = 'rgba(255,255,255,.94)';
+    ctx.font = Math.round(bh * 0.150) + 'px ' + FONTS;
+    var s2 = sub;
+    while (ctx.measureText(s2).width > avail && s2.length > 1) s2 = s2.slice(0, -1);
+    if (s2 !== sub) s2 = s2.slice(0, -1) + '…';
+    ctx.fillText(s2, tx, by + Math.round(bh * 0.625));
 
-    var lineY = by + bh - Math.round(bh * 0.30);
-    ctx.fillStyle = 'rgba(20,26,38,.07)';
-    ctx.fillRect(bx, lineY, bw, 1);
+    ctx.fillStyle = 'rgba(255,255,255,.62)';
+    ctx.font = Math.round(bh * 0.125) + 'px ' + FONTS;
+    ctx.fillText(label, bx + pad, by + bh - Math.round(bh * 0.16));
 
-    ctx.fillStyle = '#9aa1ad';
-    ctx.font = Math.round(bh * 0.14) + 'px ' + FONTS;
-    ctx.fillText(m.status || (kind === 'redpacket' ? '待领取' : '待收款'), bx + pad, lineY + Math.round(bh * 0.205));
+    ctx.restore();
+  }
+
+  // 系统消息（居中灰字 + 小图标 + 橙色关键词）
+  function drawSystemMsg(ctx, W, y, m) {
+    var fs = Math.round(W * 0.030);
+    var t1 = m.text || '你领取了';
+    var t2 = m.link || '';
+    var iconS = Math.round(W * 0.034);
+    var gap = Math.round(W * 0.012);
+
+    ctx.save();
+    ctx.font = fs + 'px ' + FONTS;
+    var w1 = ctx.measureText(t1).width;
+    var w2 = t2 ? ctx.measureText(t2).width : 0;
+    var total = iconS + gap + w1 + w2;
+    var x = (W - total) / 2;
+    var cy = y + fs * 0.68;
+
+    ctx.fillStyle = '#E2524A';
+    rr(ctx, x, cy - iconS * 0.50, iconS, iconS * 0.90, iconS * 0.22);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,214,140,.95)';
+    ctx.beginPath();
+    ctx.arc(x + iconS * 0.5, cy - iconS * 0.02, iconS * 0.16, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    x += iconS + gap;
+    ctx.fillStyle = '#9c9fa5';
+    ctx.fillText(t1, x, cy);
+    if (t2) {
+      ctx.fillStyle = '#e8873c';
+      ctx.fillText(t2, x + w1, cy);
+    }
+    ctx.restore();
   }
 
   function drawChat(ctx, st, W, hitRects) {
@@ -896,6 +969,10 @@
 
     L.items.forEach(function (it) {
       var m = it.m;
+      if (m.type === 'system') {
+        drawSystemMsg(ctx, W, it.y, m);
+        return;
+      }
       var isRight = m.side === 'right';
       var avX = isRight ? W - P - L.AV : P;
       var avSrc = isRight ? c.rightAvatar : c.leftAvatar;
@@ -988,7 +1065,7 @@
         ctx.fillText((m.seconds || 5) + '″', iconX + 4 * 13 + 14, midY + 1);
         ctx.restore();
       } else if (m.type === 'redpacket' || m.type === 'transfer') {
-        drawCardBubble(ctx, m.type, m, bx, by, it.bw, it.bh);
+        drawCardBubble(ctx, m.type, m, bx, by, it.bw, it.bh, isRight);
       } else if (m.type === 'emoji') {
         var efs = Math.round(c.fontSize * 1.9);
         ctx.save();

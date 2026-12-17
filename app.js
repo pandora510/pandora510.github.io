@@ -390,14 +390,15 @@
           '</select></div>';
       } else if (m.type === 'transfer') {
         body = '<div class="row2">' +
-          '<input type="text" data-field="amount" placeholder="金额 188.00" value="' + esc(m.amount) + '">' +
-          '<input type="text" data-field="note" placeholder="转账说明" value="' + esc(m.note) + '">' +
-          '</div>' +
-          '<div class="row2"><select data-field="status">' +
-          ['待收款', '已收款'].map(function (s) {
-            return '<option value="' + s + '"' + ((m.status || '待收款') === s ? ' selected' : '') + '>' + s + '</option>';
+          '<input type="text" data-field="amount" placeholder="金额 139.00" value="' + esc(m.amount) + '">' +
+          '<select data-field="status">' +
+          ['你发起了一笔转账', '已被接收', '已收款', '请收款'].map(function (s) {
+            return '<option value="' + s + '"' + ((m.status || '你发起了一笔转账') === s ? ' selected' : '') + '>' + s + '</option>';
           }).join('') +
           '</select></div>';
+      } else if (m.type === 'system') {
+        body = '<input class="full" type="text" data-field="text" placeholder="你领取了 12.15 二年级 的" value="' + esc(m.text) + '">' +
+          '<div class="row2"><input type="text" data-field="link" placeholder="橙色关键词：红包" value="' + esc(m.link) + '"></div>';
       } else {
         body = '<textarea data-field="text" placeholder="输入这条消息的文字">' + esc(m.text) + '</textarea>';
       }
@@ -411,6 +412,7 @@
         '      <option value="emoji"' + (m.type === 'emoji' ? ' selected' : '') + '>表情</option>' +
         '      <option value="redpacket"' + (m.type === 'redpacket' ? ' selected' : '') + '>红包</option>' +
         '      <option value="transfer"' + (m.type === 'transfer' ? ' selected' : '') + '>转账</option>' +
+        '      <option value="system"' + (m.type === 'system' ? ' selected' : '') + '>系统消息</option>' +
         '      <option value="image"' + (m.type === 'image' ? ' selected' : '') + '>图片</option>' +
         '    </select>' +
         '    <label class="mini" style="color:#697080"><input type="checkbox" data-field="highlight"' + (m.highlight ? ' checked' : '') + '> 强调</label>' +
