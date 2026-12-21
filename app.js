@@ -208,7 +208,18 @@
     try {
       var raw = localStorage.getItem(LS_KEY);
       if (!raw) return clone(DEFAULT);
-      return deepFill(DEFAULT, JSON.parse(raw));
+      var parsed = JSON.parse(raw);
+      var legacy = !(parsed.chat && parsed.chat.typoVer);
+      var st = deepFill(DEFAULT, parsed);
+      // 旧草稿迁移：把气泡排版升级成参考图的度量（一行 16 字）
+      if (legacy && st.chat) {
+        st.chat.fontSize = 30;
+        st.chat.lineHeight = 1.5;
+        st.chat.maxWidth = 92;
+        st.chat.radius = 16;
+      }
+      st.chat.typoVer = 1;
+      return st;
     } catch (e) {
       return clone(DEFAULT);
     }
