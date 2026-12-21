@@ -52,9 +52,9 @@
       rightText: '#111111',
       showName: false,
       radius: 16,
-      fontSize: 32,
+      fontSize: 30,
       lineHeight: 1.5,
-      maxWidth: 72,
+      maxWidth: 92,
       footerEnabled: true,
       footerText: '留言来自真实粉丝反馈',
       watermark: '示例内容 · DEMO',
@@ -566,6 +566,7 @@
     leftBubble: '#ffffff', leftText: '#1a1a1a',
     rightBubble: '#95ec69', rightText: '#111111',
     radius: 16, tailEnabled: true, avatarShape: 'square',
+    fontSize: 30, lineHeight: 1.5, maxWidth: 92,
     inputPlaceholder: '可按住 转文字'
   };
   var presetBtn = document.getElementById('chatStylePreset');

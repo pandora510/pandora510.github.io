@@ -466,7 +466,7 @@
   }
 
   /* ================= 模块 A：对话卡片 ================= */
-  var CHAT_ROWGAP = 0.042;
+  var CHAT_ROWGAP = 0.034;
 
   function chatChrome(c, W) {
     return {
@@ -488,7 +488,7 @@
     var AV = Math.round(W * 0.102);
     var GAP = Math.round(W * 0.022);
     var PADH = Math.round(W * 0.030);
-    var PADV = Math.round(W * 0.022);
+    var PADV = Math.round(W * 0.016);
     var ch = chatChrome(c, W);
     var items = [];
     var y = ch.status + ch.nav + Math.round(W * 0.034);
@@ -1005,26 +1005,27 @@
         ctx.save();
         ctx.fillStyle = bFill;
 
-        // 小尾巴
+        rr(ctx, bx, by, it.bw, it.bh, rad);
+        ctx.fill();
+
+        // 小尾巴：位于上边缘偏下，尖端朝头像
         if (c.tailEnabled && (m.type === 'text' || m.type === 'voice')) {
-          var tw = Math.round(W * 0.017);
-          var th = Math.round(W * 0.022);
+          var tw = Math.round(c.fontSize * 0.34);
+          var th = Math.round(c.fontSize * 0.62);
+          var ty = by + Math.round(c.fontSize * 0.95);
           ctx.beginPath();
           if (isRight) {
-            ctx.moveTo(bx + it.bw - 2, by + th * 0.5);
-            ctx.lineTo(bx + it.bw + tw, by);
-            ctx.lineTo(bx + it.bw - 2, by + th * 2.2);
+            ctx.moveTo(bx + it.bw - 1, ty);
+            ctx.lineTo(bx + it.bw + tw, ty + th * 0.5);
+            ctx.lineTo(bx + it.bw - 1, ty + th);
           } else {
-            ctx.moveTo(bx + 2, by + th * 0.5);
-            ctx.lineTo(bx - tw, by);
-            ctx.lineTo(bx + 2, by + th * 2.2);
+            ctx.moveTo(bx + 1, ty);
+            ctx.lineTo(bx - tw, ty + th * 0.5);
+            ctx.lineTo(bx + 1, ty + th);
           }
           ctx.closePath();
           ctx.fill();
         }
-
-        rr(ctx, bx, by, it.bw, it.bh, rad);
-        ctx.fill();
         ctx.restore();
       }
 
